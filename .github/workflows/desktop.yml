@@ -27,7 +27,7 @@ jobs:
             bundles: msi
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -63,7 +63,7 @@ jobs:
         runner: [macos-15, windows-2025]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: sentinel-web/scripts
       - uses: actions/download-artifact@v4
