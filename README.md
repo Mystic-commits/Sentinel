@@ -60,6 +60,8 @@ Run the development service on loopback only. The local dashboard uses a single-
 
 From `sentinel-core`, run `poetry run pytest`. From `sentinel-web`, run `npm run type-check`, `npm run lint`, and `npm run build`.
 
+To preview the exported site locally, run `npm start` in `sentinel-web` after building and open [localhost:3000](http://localhost:3000). To run the desktop and mobile browser checks, install Chromium once with `npx playwright install chromium`, then run `npm run test:site`. To check a deployment, set `SENTINEL_TEST_SITE` to its HTTPS origin before running the same command.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution information and [LICENSE](LICENSE) for license terms.
 
 ## Public site search setup

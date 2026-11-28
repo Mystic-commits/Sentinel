@@ -58,3 +58,4 @@ secrets.json
 
 /sentinel-web/src-tauri/binaries/
 /sentinel-web/src-tauri/gen/
+/sentinel-web/test-results/

@@ -122,3 +122,9 @@ jobs:
         run: |
           cd sentinel-web
           npm run build
+      - name: Install Chromium
+        working-directory: sentinel-web
+        run: npx playwright install --with-deps chromium
+      - name: Test exported site in the browser
+        working-directory: sentinel-web
+        run: npm run test:site
