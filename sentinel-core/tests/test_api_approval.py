@@ -1,10 +1,12 @@
 import asyncio
+from collections import deque
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from sentinel_core.api import limits
 from sentinel_core.api.config import settings
 from sentinel_core.api.main import app
 from sentinel_core.api.memory import task_store
@@ -16,6 +18,7 @@ from sentinel_core.models.planner import PlanAction, PlanSchema
 
 @pytest.fixture(autouse=True)
 def configure_access(monkeypatch, tmp_path):
+    monkeypatch.setattr(limits, "_recent_mutations", deque())
     monkeypatch.setattr(settings, "database_url", str(tmp_path / "receipts.db"))
     monkeypatch.setattr(settings, "access_token", SecretStr("a" * 64))
 
