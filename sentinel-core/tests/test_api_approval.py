@@ -1,10 +1,12 @@
 import asyncio
+from collections import deque
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from sentinel_core.api import limits
 from sentinel_core.api.config import settings
 from sentinel_core.api.main import app
 from sentinel_core.api.memory import task_store
@@ -16,6 +18,7 @@ from sentinel_core.models.planner import PlanAction, PlanSchema
 
 @pytest.fixture(autouse=True)
 def configure_access(monkeypatch, tmp_path):
+    monkeypatch.setattr(limits, "_recent_mutations", deque())
     monkeypatch.setattr(settings, "database_url", str(tmp_path / "receipts.db"))
     monkeypatch.setattr(settings, "access_token", SecretStr("a" * 64))
 
@@ -309,12 +312,16 @@ def test_folder_plan_classifies_without_reading_file_contents(tmp_path, monkeypa
             task_store.pop(task_id, None)
 
 
-@pytest.mark.parametrize("proposal", ["Invoices", "../outside", "C:/outside"])
+@pytest.mark.parametrize(
+    "proposal", ["Invoices", "Invoices/invoice.pdf", "invoice.pdf", "../outside", "C:/outside"]
+)
 @pytest.mark.usefixtures("inline_planner")
 def test_scoped_model_proposal_uses_inventory_ids(tmp_path, monkeypatch, proposal):
     from sentinel_core.planner.ollama_client import OllamaClient
 
-    def generate(_self, prompt, model):
+    def generate(_self, prompt, model, *, schema, temperature):
+        assert schema["$defs"]["ScopedMove"]["properties"]["file_id"]["enum"] == ["F1"]
+        assert temperature == 0
         assert model == "llama2"
         assert str(tmp_path) not in prompt
         return {"moves": [{"file_id": "F1", "folder": proposal}]}
@@ -327,7 +334,7 @@ def test_scoped_model_proposal_uses_inventory_ids(tmp_path, monkeypatch, proposa
         task_id = response.json()["task_id"]
         try:
             detail = client.get(f"/api/tasks/{task_id}").json()
-            ai_plan = proposal == "Invoices"
+            ai_plan = proposal in ("Invoices", "Invoices/invoice.pdf")
             assert detail["planning_source"] == ("ai" if ai_plan else "rules")
             destination = "Invoices/invoice.pdf" if ai_plan else "document/invoice.pdf"
             assert Path(detail["plan"]["actions"][0]["destination_path"]) == tmp_path / destination

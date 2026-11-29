@@ -9,8 +9,8 @@ export default function DocsPage() {
             <h1>Developer setup.</h1>
             <p className="site-lead">Run the backend and dashboard locally in separate terminals. You’ll need Python 3.11 or 3.12, Poetry, Node.js 22, and two shell windows.</p>
             <section>
-                <h2>Clone the preview branch</h2>
-                <CopyCommands commands={'git clone --branch codex/production-readiness https://github.com/Mystic-commits/Sentinel.git'} />
+                <h2>Clone the repository</h2>
+                <CopyCommands commands={'git clone https://github.com/Mystic-commits/Sentinel.git'} />
             </section>
             <nav aria-label="Setup platforms" className="site-actions">
                 <a href="#mac-linux" className="site-inline-link">macOS and Linux</a>
@@ -44,7 +44,7 @@ export default function DocsPage() {
                 <details><summary>My plan used rules after I enabled AI</summary><p>The preview tries the local Ollama model and falls back to rules if the model is unavailable or its plan fails validation. Custom instructions apply only to AI plans. Check the plan source before approving a move.</p></details>
                 <details><summary>Undo is blocked</summary><p>Open Receipt details and compare the original and current paths. Sentinel stops recovery if the moved file has changed or its original path is occupied. Inspect both files before making a manual change.</p></details>
             </section>
-            <div className="site-actions"><a className="site-text-link" href="https://github.com/Mystic-commits/Sentinel/tree/codex/production-readiness#readme">Read the repository guide ↗</a></div>
+            <div className="site-actions"><a className="site-text-link" href="https://github.com/Mystic-commits/Sentinel#readme">Read the repository guide ↗</a></div>
         </article>
     );
 }

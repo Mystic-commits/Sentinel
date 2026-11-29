@@ -89,7 +89,13 @@ class OllamaClient(LLMProvider):
         reraise=True,
     )
     def generate_json(
-        self, prompt: str, model: str, temperature: float = 0.2, **_kwargs: Any
+        self,
+        prompt: str,
+        model: str,
+        temperature: float = 0.2,
+        *,
+        schema: dict | None = None,
+        **_kwargs: Any,
     ) -> dict[str, Any]:
         """
         Generates structured JSON output. Retries if output is not valid JSON.
@@ -100,7 +106,7 @@ class OllamaClient(LLMProvider):
             payload = {
                 "model": model,
                 "prompt": prompt_with_instruction,
-                "format": "json",
+                "format": schema if schema is not None else "json",
                 "stream": False,
                 "options": {"temperature": temperature},
             }
